@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Hub</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon"></div>
+            <h1>AI Hub</h1>
+        </div>
+        <div class="user-info">Hallgató &nbsp;&nbsp; <a href="#" class="logout-btn">Kilépés</a></div>
+    </header>
+
+    <div class="container">
+        <div class="top-row">
+            <div class="card models-card">
+                <div class="card-header">
+                    <h2>Modellek</h2>
+                    <button onclick="loadModels()">Frissítés</button>
+                </div>
+                <p class="subtitle">Az adott gépen elérhető modellek.</p>
+                <div id="models-list">Nincsenek modellek betöltve.</div>
+            </div>
+
+            <div class="card api-card">
+                <div class="card-header">
+                    <h2>API-kulcs</h2>
+                    <span class="limit-badge"><span id="used-limit">0</span> / 40 ma</span>
+                </div>
+                <div class="key-gen-row">
+                    <input type="text" id="app-name" placeholder="pl. saját app">
+                    <button onclick="generateKey()" class="primary-btn">Kulcs készítése</button>
+                </div>
+                <div id="key-display" class="hidden black-box">
+                    Másold ki most, később nem jelenik meg újra:<br>
+                    <strong id="new-api-key"></strong>
+                </div>
+                <div id="active-key-section" class="hidden" style="margin-top: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee; padding: 10px; border-radius: 8px;">
+                        <div>
+                            <strong>Teszt kulcs</strong><br>
+                            <span id="active-key-text" style="color: #666; font-size: 0.85rem;"></span>
+                        </div>
+                        <button onclick="revokeKey()" style="background: white; border: 1px solid #ccc; font-size: 0.8rem;">Visszavonás</button>
+                    </div>
+                </div>
+                
+                <details style="margin-top: 15px; font-size: 0.9rem; color: #666; cursor: pointer;">
+                    <summary>▶ Visszavont kulcsok (<span id="revoked-count">0</span>)</summary>
+                    <ul id="revoked-list" style="margin-top: 10px; padding-left: 20px;"></ul>
+                </details>
+            </div>
+        </div>
+
+        <div class="card request-card">
+            <h2>Kérés</h2>
+            <p class="subtitle">Napi korlát: 40 sikeres hívás.</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Modell</label>
+                    <select id="model-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>API-kulcs</label>
+                    <input type="password" id="api-key-input" placeholder="hub_...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Kérés</label>
+                <textarea id="prompt-input" rows="4" placeholder="Foglald össze egy mondatban..."></textarea>
+            </div>
+
+            <div class="action-row">
+                <button onclick="sendRequest()" class="primary-btn" id="send-btn">Kérés küldése</button>
+                <span id="stats-display" class="stats"></span>
+            </div>
+
+            <div id="response-output" class="response-box hidden"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Hub - Admin Monitoring</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon"></div>
+            <h1>AI Hub <span style="color: #8b3a3a;">Admin</span></h1>
+        </div>
+        <div class="user-info">IT Igazgatóság</div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Élő Hálózat és API Kvóták (Monitoring)</h2>
+                <button onclick="loadStats()">Adatok frissítése</button>
+            </div>
+            <p class="subtitle">A rendszerben regisztrált API-kulcsok és azok terhelési mutatói.</p>
+            
+            <table style="width: 100%; text-align: left; border-collapse: collapse; margin-top: 20px;">
+                <tr style="border-bottom: 2px solid #eee;">
+                    <th style="padding: 10px;">API Kulcs</th>
+                    <th style="padding: 10px;">Állapot</th>
+                    <th style="padding: 10px;">Napi hívások (Limit: 40)</th>
+                    <th style="padding: 10px;">Terhelés</th>
+                </tr>
+                <tbody id="stats-table-body">
+                    <!-- Ide jönnek az adatok JS-ből -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            const response = await fetch('/api/admin/stats');
+            const data = await response.json();
+            const tbody = document.getElementById('stats-table-body');
+            tbody.innerHTML = '';
+
+            for (const [key, info] of Object.entries(data)) {
+                const statusStr = info.revoked ? '<span style="color:#8b3a3a; font-weight:bold;">Visszavonva</span>' : '<span style="color:#1a4731; font-weight:bold;">Aktív</span>';
+                const loadPercent = (info.used / info.limit) * 100;
+                
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px; font-family: monospace;">${key}</td>
+                        <td style="padding: 10px;">${statusStr}</td>
+                        <td style="padding: 10px;">${info.used} / ${info.limit}</td>
+                        <td style="padding: 10px;">
+                            <div style="background: #eee; width: 100%; border-radius: 4px; height: 10px;">
+                                <div style="background: ${info.revoked ? '#ccc' : '#1a4731'}; width: ${loadPercent}%; height: 100%; border-radius: 4px;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        document.addEventListener("DOMContentLoaded", loadStats);
+    </script>
+</body>
+</html>
